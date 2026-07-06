@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffe1ec">
+<title>🐾 쓸데없는 고양이 포옹 🐾</title>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  html, body {
+    height:100%;
+    overflow:hidden;
+    font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+    touch-action:manipulation;
+  }
+
+  body {
+    background:linear-gradient(160deg,#ffe1ec 0%,#fff3f8 40%,#ffeed6 100%);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+
+  /* ── 배경 데코 ── */
+  .bg-paw {
+    position:fixed; font-size:26px; opacity:.13; pointer-events:none;
+    animation:pawFloat 6s ease-in-out infinite;
+  }
+  @keyframes pawFloat {
+    0%,100%{ transform:translateY(0) rotate(-10deg); }
+    50%{ transform:translateY(-14px) rotate(10deg); }
+  }
+
+  /* ── 타이틀 ── */
+  header { text-align:center; margin-top:22px; z-index:5; }
+  h1 {
+    font-size:clamp(20px,6vw,26px);
+    color:#ff6b9d;
+    text-shadow:0 2px 0 #fff;
+    letter-spacing:-.5px;
+  }
+  h1 .bounce { display:inline-block; animation:titleBounce 1.6s ease-in-out infinite; }
+  h1 .bounce:nth-child(2){ animation-delay:.15s; }
+  h1 .bounce:nth-child(3){ animation-delay:.3s; }
+  @keyframes titleBounce {
+    0%,100%{ transform:translateY(0); }
+    30%{ transform:translateY(-6px); }
+  }
+  .subtitle { margin-top:6px; font-size:14px; color:#c98da4; font-weight:600; }
+
+  /* ── 무대 ── */
+  #stage {
+    position:relative;
+    width:min(92vw,440px);
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  /* ── 업로드 영역 ── */
+  #uploadZone {
+    width:min(62vw,270px); height:min(62vw,270px);
+    border-radius:50%;
+    border:4px dashed #ffb3cd;
+    background:rgba(255,255,255,.65);
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:8px;
+    cursor:pointer;
+    animation:zonePulse 2.2s ease-in-out infinite;
+    transition:transform .2s;
+  }
+  #uploadZone:active { transform:scale(.94); }
+  @keyframes zonePulse {
+    0%,100%{ box-shadow:0 0 0 0 rgba(255,107,157,.35); }
+    50%{ box-shadow:0 0 0 22px rgba(255,107,157,0); }
+  }
+  #uploadZone .cam { font-size:52px; animation:titleBounce 2s ease-in-out infinite; }
+  #uploadZone p { font-size:15px; color:#ff6b9d; font-weight:700; }
+  #uploadZone small { font-size:12px; color:#d8a0b5; }
+
+  /* ── 중앙 사진 ── */
+  #photoWrap {
+    position:absolute; left:50%; top:50%;
+    width:min(56vw,240px); height:min(56vw,240px);
+    transform:translate(-50%,-50%) scale(0);
+    z-index:10; display:none;
+  }
+  #photoWrap.show { display:block; animation:photoPop .7s cubic-bezier(.34,1.56,.64,1) forwards; }
+  @keyframes photoPop {
+    0%{ transform:translate(-50%,-50%) scale(0) rotate(-15deg); }
+    100%{ transform:translate(-50%,-50%) scale(1) rotate(0deg); }
+  }
+  #photoWrap img#userPhoto {
+    width:100%; height:100%; object-fit:cover;
+    border-radius:46% 54% 52% 48% / 48% 46% 54% 52%;
+    border:6px solid #fff;
+    box-shadow:0 10px 34px rgba(255,107,157,.4);
+    animation:photoBreath 3.5s ease-in-out infinite;
+  }
+  @keyframes photoBreath {
+    0%,100%{ transform:scale(1) rotate(-1.5deg); }
+    50%{ transform:scale(1.035) rotate(1.5deg); }
+  }
+  #photoWrap .ribbon {
+    position:absolute; top:-14px; left:50%; transform:translateX(-50%) rotate(-6deg);
+    font-size:30px; z-index:11; animation:titleBounce 2s ease-in-out infinite;
+  }
+
+  /* ── 고양이 ── */
+  .cat {
+    position:absolute;
+    width:clamp(56px,17vw,76px); height:clamp(56px,17vw,76px);
+    z-index:9;
+    opacity:0;
+  }
+  .cat.arrive { animation:catFlyIn .9s cubic-bezier(.34,1.45,.64,1) forwards; }
+  @keyframes catFlyIn {
+    0%{ opacity:0; transform:translate(var(--fromX),var(--fromY)) scale(.2) rotate(var(--spin)); }
+    60%{ opacity:1; }
+    100%{ opacity:1; transform:translate(0,0) scale(1) rotate(0deg); }
+  }
+  .cat .inner {
+    width:100%; height:100%;
+    animation:catWiggle var(--wig,2.4s) ease-in-out infinite;
+    animation-delay:var(--wigDelay,0s);
+  }
+  @keyframes catWiggle {
+    0%,100%{ transform:translateY(0) rotate(-6deg); }
+    50%{ transform:translateY(-7px) rotate(6deg); }
+  }
+  .cat img, .cat svg {
+    width:100%; height:100%; object-fit:cover;
+    border-radius:50%;
+    border:4px solid #fff;
+    box-shadow:0 5px 14px rgba(214,120,160,.35);
+    background:#ffd9e6;
+    display:block;
+  }
+  .cat .ear { position:absolute; top:-9px; font-size:15px; }
+  .cat .ear.l{ left:6px; } .cat .ear.r{ right:6px; }
+
+  /* ── 하트 ── */
+  .heart {
+    position:absolute;
+    z-index:20; pointer-events:none;
+    animation:heartUp var(--dur) ease-out forwards;
+    font-size:var(--sz);
+  }
+  @keyframes heartUp {
+    0%{ opacity:0; transform:translate(0,0) scale(.3); }
+    12%{ opacity:1; transform:translate(calc(var(--dx)*.2),-22px) scale(1.15); }
+    100%{ opacity:0; transform:translate(var(--dx),calc(-1*var(--dist))) scale(.75) rotate(var(--rot)); }
+  }
+
+  /* ── 말풍선 ── */
+  #speech {
+    position:absolute; left:50%; bottom:calc(50% + min(33vw,145px));
+    transform:translateX(-50%) scale(0);
+    background:#fff; border-radius:20px;
+    padding:8px 16px; font-size:14px; font-weight:700; color:#ff6b9d;
+    box-shadow:0 4px 12px rgba(214,120,160,.3);
+    white-space:nowrap; z-index:30;
+  }
+  #speech.show { animation:speechPop .5s cubic-bezier(.34,1.56,.64,1) forwards; }
+  @keyframes speechPop { to { transform:translateX(-50%) scale(1); } }
+  #speech::after {
+    content:''; position:absolute; bottom:-7px; left:50%; transform:translateX(-50%);
+    border:8px solid transparent; border-top-color:#fff; border-bottom:0;
+  }
+
+  /* ── 버튼 ── */
+  #retryBtn {
+    display:none;
+    margin:0 0 26px; padding:13px 30px;
+    border:none; border-radius:30px;
+    background:linear-gradient(135deg,#ff8fb8,#ff6b9d);
+    color:#fff; font-size:16px; font-weight:800;
+    box-shadow:0 6px 16px rgba(255,107,157,.45);
+    cursor:pointer; z-index:5;
+    transition:transform .15s;
+  }
+  #retryBtn:active { transform:scale(.92); }
+  #retryBtn.show { display:block; animation:photoPop .5s .3s cubic-bezier(.34,1.56,.64,1) backwards; }
+
+  #fileInput { display:none; }
+</style>
+</head>
+<body>
+
+  <header>
+    <h1>🐾 쓸데없는 <span class="bounce">고</span><span class="bounce">양</span><span class="bounce">이</span> 포옹 🐾</h1>
+    <p class="subtitle">사진을 올리면 냥이들이 안아줘요 💕</p>
+  </header>
+
+  <div id="stage">
+    <div id="uploadZone">
+      <span class="cam">📷</span>
+      <p>여기를 눌러 사진 올리기</p>
+      <small>🐱 고양이들이 기다리고 있어요…</small>
+    </div>
+
+    <div id="photoWrap">
+      <span class="ribbon">🎀</span>
+      <img id="userPhoto" alt="내 사진">
+    </div>
+
+    <div id="speech"></div>
+  </div>
+
+  <button id="retryBtn">🐈 다른 사진 안아주기</button>
+  <input type="file" id="fileInput" accept="image/*">
+
+<script>
+(function(){
+  const stage    = document.getElementById('stage');
+  const zone     = document.getElementById('uploadZone');
+  const photoW   = document.getElementById('photoWrap');
+  const photo    = document.getElementById('userPhoto');
+  const fileIn   = document.getElementById('fileInput');
+  const retryBtn = document.getElementById('retryBtn');
+  const speech   = document.getElementById('speech');
+
+  const CAT_COUNT = 10;
+  const MEOWS = ['야옹~ 💕','포옹해줄게! 🤗','냐앙 😻','귀엽다냥~ ✨','내가 지켜줄게 🐾','골골골… 💗','사랑해냥 💖'];
+  let cats = [], heartTimer = null, speechTimer = null;
+
+  // 배경에 떠다니는 발바닥
+  for (let i=0;i<7;i++){
+    const p = document.createElement('span');
+    p.className = 'bg-paw';
+    p.textContent = i%2 ? '🐾' : '💗';
+    p.style.left = Math.random()*90+'%';
+    p.style.top  = Math.random()*90+'%';
+    p.style.animationDelay = (Math.random()*4)+'s';
+    document.body.appendChild(p);
+  }
+
+  // 귀여운 대체 SVG 고양이 (오프라인/로딩 실패 시)
+  function svgCat(i){
+    const bodies = ['#f5b971','#9aa5b1','#e8998d','#c9a7eb','#f7d794','#b8e0d2'];
+    const c = bodies[i % bodies.length];
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <rect width="100" height="100" fill="#fff0f5"/>
+        <polygon points="25,38 33,14 45,34" fill="${c}"/>
+        <polygon points="75,38 67,14 55,34" fill="${c}"/>
+        <polygon points="28,34 33,20 41,33" fill="#ffb3cd"/>
+        <polygon points="72,34 67,20 59,33" fill="#ffb3cd"/>
+        <circle cx="50" cy="58" r="30" fill="${c}"/>
+        <circle cx="39" cy="53" r="4.5" fill="#3b3b3b"/>
+        <circle cx="61" cy="53" r="4.5" fill="#3b3b3b"/>
+        <circle cx="40.5" cy="51.5" r="1.5" fill="#fff"/>
+        <circle cx="62.5" cy="51.5" r="1.5" fill="#fff"/>
+        <ellipse cx="32" cy="63" rx="5" ry="3.5" fill="#ffb3cd" opacity=".8"/>
+        <ellipse cx="68" cy="63" rx="5" ry="3.5" fill="#ffb3cd" opacity=".8"/>
+        <path d="M46 62 Q50 66 54 62" stroke="#3b3b3b" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <polygon points="47,58 53,58 50,62" fill="#ff8fb8"/>
+        <line x1="20" y1="58" x2="34" y2="60" stroke="#3b3b3b" stroke-width="1.4"/>
+        <line x1="20" y1="66" x2="34" y2="64" stroke="#3b3b3b" stroke-width="1.4"/>
+        <line x1="80" y1="58" x2="66" y2="60" stroke="#3b3b3b" stroke-width="1.4"/>
+        <line x1="80" y1="66" x2="66" y2="64" stroke="#3b3b3b" stroke-width="1.4"/>
+      </svg>`);
+  }
+
+  function catUrl(i){
+    return 'https://cataas.com/cat/cute?width=200&height=200&_=' + Date.now() + '_' + i;
+  }
+
+  function spawnCats(){
+    clearCats();
+    const rect  = stage.getBoundingClientRect();
+    const cx = rect.width/2, cy = rect.height/2;
+    const photoR = Math.min(window.innerWidth*0.28, 120);
+    const catSize = Math.min(Math.max(window.innerWidth*0.17,56),76);
+    const radius = photoR + catSize*0.62;
+
+    for (let i=0;i<CAT_COUNT;i++){
+      const angle = (i/CAT_COUNT)*Math.PI*2 - Math.PI/2;
+      const x = cx + Math.cos(angle)*radius - catSize/2;
+      const y = cy + Math.sin(angle)*radius - catSize/2;
+
+      const cat = document.createElement('div');
+      cat.className = 'cat';
+      cat.style.left = x+'px';
+      cat.style.top  = y+'px';
+      // 화면 밖에서 날아오도록
+      cat.style.setProperty('--fromX', (Math.cos(angle)*window.innerWidth*0.85)+'px');
+      cat.style.setProperty('--fromY', (Math.sin(angle)*window.innerHeight*0.6)+'px');
+      cat.style.setProperty('--spin', (Math.random()>.5?'':'-')+(180+Math.random()*180)+'deg');
+
+      const inner = document.createElement('div');
+      inner.className = 'inner';
+      inner.style.setProperty('--wig', (2+Math.random()*1.4)+'s');
+      inner.style.setProperty('--wigDelay', (Math.random()*1.5)+'s');
+
+      const img = document.createElement('img');
+      img.alt = '냥이';
+      img.src = catUrl(i);
+      img.onerror = () => { img.onerror = null; img.src = svgCat(i); };
+
+      const earL = document.createElement('span');
+      earL.className='ear l'; earL.textContent='🩷';
+      inner.appendChild(img);
+      cat.appendChild(inner);
+      stage.appendChild(cat);
+      cats.push(cat);
+
+      setTimeout(()=>cat.classList.add('arrive'), 350 + i*130);
+    }
+  }
+
+  function clearCats(){
+    cats.forEach(c=>c.remove());
+    cats = [];
+  }
+
+  function spawnHeart(){
+    const rect = stage.getBoundingClientRect();
+    const h = document.createElement('span');
+    h.className = 'heart';
+    h.textContent = ['💗','💖','💕','🩷','❤️','💘','😻'][Math.floor(Math.random()*7)];
+    const spread = Math.min(window.innerWidth*0.3, 130);
+    h.style.left = (rect.width/2 + (Math.random()*2-1)*spread)+'px';
+    h.style.top  = (rect.height/2 + (Math.random()*40-60))+'px';
+    h.style.setProperty('--sz',  (16+Math.random()*22)+'px');
+    h.style.setProperty('--dx',  ((Math.random()*2-1)*70)+'px');
+    h.style.setProperty('--dist',(140+Math.random()*160)+'px');
+    h.style.setProperty('--rot', ((Math.random()*2-1)*40)+'deg');
+    const dur = 1.6+Math.random()*1.4;
+    h.style.setProperty('--dur', dur+'s');
+    stage.appendChild(h);
+    setTimeout(()=>h.remove(), dur*1000+100);
+  }
+
+  function startHearts(){
+    stopHearts();
+    heartTimer = setInterval(spawnHeart, 280);
+  }
+  function stopHearts(){
+    if (heartTimer) clearInterval(heartTimer);
+    heartTimer = null;
+  }
+
+  function showSpeech(){
+    speech.textContent = MEOWS[Math.floor(Math.random()*MEOWS.length)];
+    speech.classList.remove('show');
+    void speech.offsetWidth;
+    speech.classList.add('show');
+  }
+
+  function onPhoto(file){
+    const reader = new FileReader();
+    reader.onload = e => {
+      photo.src = e.target.result;
+      zone.style.display = 'none';
+      photoW.classList.add('show');
+      spawnCats();
+      setTimeout(startHearts, 900);
+      setTimeout(showSpeech, 1600);
+      if (speechTimer) clearInterval(speechTimer);
+      speechTimer = setInterval(showSpeech, 4500);
+      retryBtn.classList.add('show');
+      if (navigator.vibrate) navigator.vibrate([30,50,30]);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function reset(){
+    stopHearts();
+    if (speechTimer) clearInterval(speechTimer);
+    clearCats();
+    photoW.classList.remove('show');
+    speech.classList.remove('show');
+    retryBtn.classList.remove('show');
+    zone.style.display = 'flex';
+    fileIn.value = '';
+    fileIn.click();
+  }
+
+  zone.addEventListener('click', ()=>fileIn.click());
+  retryBtn.addEventListener('click', reset);
+  fileIn.addEventListener('change', e=>{
+    if (e.target.files && e.target.files[0]) onPhoto(e.target.files[0]);
+  });
+
+  // 사진을 탭하면 하트 팡팡!
+  photoW.addEventListener('click', ()=>{
+    for(let i=0;i<8;i++) setTimeout(spawnHeart, i*60);
+    showSpeech();
+    if (navigator.vibrate) navigator.vibrate(30);
+  });
+
+  // 화면 회전/크기 변경 시 고양이 재배치
+  window.addEventListener('resize', ()=>{
+    if (photoW.classList.contains('show')){
+      cats.forEach(c=>c.remove()); cats=[];
+      spawnCats();
+    }
+  });
+})();
+</script>
+</body>
+</html>
